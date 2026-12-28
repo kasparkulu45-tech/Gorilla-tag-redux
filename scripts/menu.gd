@@ -20,7 +20,17 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_menu() -> void:
 	panel = PanelContainer.new()
 	panel.position = Vector2(24, 24)
-	panel.custom_minimum_size = Vector2(280, 0)
+	panel.custom_minimum_size = Vector2(310, 0)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035, 0.075, 0.065, 0.96)
+	panel_style.border_color = Color(0.28, 0.78, 0.40, 1.0)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(14)
+	panel_style.content_margin_left = 16
+	panel_style.content_margin_right = 16
+	panel_style.content_margin_top = 14
+	panel_style.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", panel_style)
 	add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -28,13 +38,15 @@ func _build_menu() -> void:
 	panel.add_child(layout)
 
 	var title := Label.new()
-	title.text = "I STUPID MENU"
-	title.add_theme_font_size_override("font_size", 22)
+	title.text = "GORILLA TAG REDUX"
+	title.add_theme_font_size_override("font_size", 21)
+	title.add_theme_color_override("font_color", Color(0.55, 1.0, 0.62))
 	layout.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "GORILLA TAG REDUX • PROTOTYPE"
+	subtitle.text = "FOREST PLAYGROUND  /  TEST BUILD"
 	subtitle.add_theme_font_size_override("font_size", 10)
+	subtitle.add_theme_color_override("font_color", Color(0.66, 0.78, 0.70))
 	layout.add_child(subtitle)
 
 	_add_button(layout, "Speed Boost", _toggle_speed)
@@ -45,7 +57,8 @@ func _build_menu() -> void:
 	layout.add_child(separator)
 
 	status_label = Label.new()
-	status_label.text = "TAB: hide menu  |  WASD: move"
+	status_label.text = "TAB  •  HIDE MENU\nWASD  •  MOVE     SPACE  •  JUMP"
+	status_label.add_theme_color_override("font_color", Color(0.70, 0.82, 0.73))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(status_label)
 
@@ -57,7 +70,27 @@ func _build_menu() -> void:
 func _add_button(parent: VBoxContainer, label_text: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = label_text
-	button.custom_minimum_size.y = 38
+	button.custom_minimum_size = Vector2(270, 42)
+	button.add_theme_font_size_override("font_size", 15)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.10, 0.19, 0.15)
+	normal.border_color = Color(0.25, 0.48, 0.34)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(8)
+	normal.content_margin_left = 12
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(0.15, 0.31, 0.21)
+	hover.border_color = Color(0.48, 0.90, 0.53)
+	hover.set_border_width_all(1)
+	hover.set_corner_radius_all(8)
+	hover.content_margin_left = 12
+	var pressed := StyleBoxFlat.new()
+	pressed.bg_color = Color(0.20, 0.40, 0.25)
+	pressed.set_corner_radius_all(8)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color(0.91, 0.97, 0.91))
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
