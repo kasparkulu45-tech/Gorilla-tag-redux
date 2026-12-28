@@ -21,8 +21,12 @@ var left_hand_previous := Vector3.ZERO
 var right_hand_previous := Vector3.ZERO
 var left_hand_sampled := false
 var right_hand_sampled := false
+var xr_debug_label: Label3D
+var debug_refresh := 0.0
 
 func _ready() -> void:
+	# Let the XR bootstrap node finish initializing OpenXR before choosing the rig.
+	await get_tree().process_frame
 	_make_player()
 
 func _make_player() -> void:
@@ -58,6 +62,14 @@ func _setup_xr_rig() -> void:
 	xr_camera.position = Vector3.ZERO
 	xr_origin.add_child(xr_camera)
 	camera = xr_camera
+	xr_debug_label = Label3D.new()
+	xr_debug_label.name = "XRDiagnostics"
+	xr_debug_label.font_size = 28
+	xr_debug_label.pixel_size = 0.0015
+	xr_debug_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	xr_debug_label.position = Vector3(0.0, -0.28, -1.4)
+	xr_debug_label.text = "Checking OpenXR..."
+	xr_camera.add_child(xr_debug_label)
 
 	left_hand = _make_controller("LeftHand", "left_hand")
 	right_hand = _make_controller("RightHand", "right_hand")
@@ -137,6 +149,22 @@ func _physics_process(delta: float) -> void:
 		_apply_arm_swing()
 
 	move_and_slide()
+	_update_xr_diagnostics(delta)
+
+func _update_xr_diagnostics(delta: float) -> void:
+	if xr_debug_label == null:
+		return
+	debug_refresh += delta
+	if debug_refresh < 0.2:
+		return
+	debug_refresh = 0.0
+	if not xr_mode:
+		xr_debug_label.text = "GORILLA TAG REDUX\\nDESKTOP MODE\\nOpenXR not active"
+		return
+	var left_status := "TRACKED" if left_hand != null and left_hand.get_is_active() else "NOT TRACKED"
+	var right_status := "TRACKED" if right_hand != null and right_hand.get_is_active() else "NOT TRACKED"
+	var speed := Vector2(velocity.x, velocity.z).length()
+	xr_debug_label.text = "GORILLA TAG REDUX\\nOPENXR ACTIVE\\nLEFT: %s   RIGHT: %s\\nSPEED: %.1f" % [left_status, right_status, speed]
 
 func _get_xr_move_input() -> Vector2:
 	if left_hand == null or not left_hand.get_is_active():
