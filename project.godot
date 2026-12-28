@@ -18,7 +18,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
 
 [xr]
-openxr/enabled=false
+openxr/enabled=true
 shaders/enabled=true
 
 [input]
