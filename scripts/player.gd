@@ -11,6 +11,10 @@ var ghost_mode: bool = false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera: Camera3D
 var body_mesh: MeshInstance3D
+var xr_origin: XROrigin3D
+var left_hand: XRController3D
+var right_hand: XRController3D
+var xr_mode := false
 
 func _ready() -> void:
 	_make_player()
@@ -35,12 +39,57 @@ func _make_player() -> void:
 	body_mesh.material_override = material
 	add_child(body_mesh)
 
-	camera = Camera3D.new()
-	camera.position = Vector3(0, 1.55, 0)
-	camera.current = true
-	add_child(camera)
+	_setup_xr_rig()
+
+func _setup_xr_rig() -> void:
+	xr_origin = XROrigin3D.new()
+	xr_origin.name = "XROrigin3D"
+	add_child(xr_origin)
+
+	var xr_camera := XRCamera3D.new()
+	xr_camera.name = "XRCamera3D"
+	xr_camera.position = Vector3(0, 1.6, 0)
+	xr_origin.add_child(xr_camera)
+	camera = xr_camera
+
+	left_hand = _make_controller("LeftHand", "left_hand")
+	right_hand = _make_controller("RightHand", "right_hand")
+	xr_origin.add_child(left_hand)
+	xr_origin.add_child(right_hand)
+
+	var openxr := XRServer.find_interface("OpenXR")
+	if openxr != null and openxr.is_initialized():
+		xr_mode = true
+		body_mesh.visible = false
+		print("XR player rig ready: headset and hand controllers.")
+	else:
+		xr_mode = false
+		xr_origin.visible = false
+		var desktop_camera := Camera3D.new()
+		desktop_camera.position = Vector3(0, 1.55, 0)
+		desktop_camera.current = true
+		add_child(desktop_camera)
+		camera = desktop_camera
+		print("Desktop player rig ready. OpenXR headset not active.")
+
+func _make_controller(node_name: String, tracker_name: StringName) -> XRController3D:
+	var controller := XRController3D.new()
+	controller.name = node_name
+	controller.tracker = tracker_name
+	var hand_mesh := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.09
+	sphere.height = 0.18
+	hand_mesh.mesh = sphere
+	var hand_material := StandardMaterial3D.new()
+	hand_material.albedo_color = Color(0.85, 0.55, 0.32)
+	hand_mesh.material_override = hand_material
+	controller.add_child(hand_mesh)
+	return controller
 
 func _unhandled_input(event: InputEvent) -> void:
+	if xr_mode:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera.rotate_x(-event.relative.y * mouse_sensitivity)
@@ -57,6 +106,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity * jump_multiplier
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if xr_mode:
+		input_dir = _get_xr_move_input()
+
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var current_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
 	current_speed *= speed_multiplier
@@ -69,6 +121,11 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, current_speed * 5.0 * delta)
 
 	move_and_slide()
+
+func _get_xr_move_input() -> Vector2:
+	if left_hand == null or not left_hand.get_is_active():
+		return Vector2.ZERO
+	return left_hand.get_vector2("primary")
 
 func set_ghost(enabled: bool) -> void:
 	ghost_mode = enabled
