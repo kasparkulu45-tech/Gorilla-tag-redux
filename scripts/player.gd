@@ -144,8 +144,8 @@ func _get_xr_move_input() -> Vector2:
 	return left_hand.get_vector2("primary")
 
 func _apply_arm_swing() -> void:
-	# Controller positions are local to the XR origin, so player movement
-	# itself does not get mistaken for hand movement.
+	# Sample controller positions in XR-origin space. Convert the resulting
+	# motion through the origin basis so arm swings follow the player's yaw.
 	var left_active := left_hand != null and left_hand.get_is_active()
 	var right_active := right_hand != null and right_hand.get_is_active()
 	var total_delta := Vector3.ZERO
@@ -153,8 +153,11 @@ func _apply_arm_swing() -> void:
 
 	if left_active:
 		if left_hand_sampled:
-			total_delta += left_hand.position - left_hand_previous
-			tracked_hands += 1
+			var left_delta := left_hand.position - left_hand_previous
+			# Ignore tracking-origin jumps instead of launching the player.
+			if left_delta.length() < 0.25:
+				total_delta += left_delta
+				tracked_hands += 1
 		left_hand_previous = left_hand.position
 		left_hand_sampled = true
 	else:
@@ -162,8 +165,10 @@ func _apply_arm_swing() -> void:
 
 	if right_active:
 		if right_hand_sampled:
-			total_delta += right_hand.position - right_hand_previous
-			tracked_hands += 1
+			var right_delta := right_hand.position - right_hand_previous
+			if right_delta.length() < 0.25:
+				total_delta += right_delta
+				tracked_hands += 1
 		right_hand_previous = right_hand.position
 		right_hand_sampled = true
 	else:
@@ -172,9 +177,10 @@ func _apply_arm_swing() -> void:
 	if tracked_hands == 0:
 		return
 
-	var hand_motion := total_delta / float(tracked_hands)
-	# Pulling both hands back/down pushes the player in the opposite direction.
-	var push := Vector3(-hand_motion.x, 0.0, -hand_motion.z) * arm_swing_strength
+	var hand_motion_local := total_delta / float(tracked_hands)
+	var hand_motion_world := xr_origin.global_basis * hand_motion_local
+	# Pulling hands toward the body propels the player in the opposite direction.
+	var push := Vector3(-hand_motion_world.x, 0.0, -hand_motion_world.z) * arm_swing_strength
 	velocity.x += push.x
 	velocity.z += push.z
 
