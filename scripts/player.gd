@@ -1,9 +1,18 @@
 extends CharacterBody3D
 
+## Desktop fallback speeds. Quest movement is driven by tracked hand pushes.
 @export var walk_speed: float = 6.0
 @export var sprint_speed: float = 9.0
 @export var jump_velocity: float = 6.5
 @export var mouse_sensitivity: float = 0.0025
+
+## Arm-swing tuning. These values are intentionally conservative until tested on Quest.
+@export_range(0.1, 2.0, 0.05) var hand_contact_radius: float = 0.14
+@export_range(0.1, 2.0, 0.05) var arm_push_strength: float = 1.0
+@export_range(1.0, 14.0, 0.5) var max_arm_push_speed: float = 9.0
+@export_range(1.0, 16.0, 0.5) var max_xr_speed: float = 10.0
+@export_range(1.0, 30.0, 0.5) var xr_ground_friction: float = 13.0
+@export_range(0.1, 12.0, 0.5) var xr_air_friction: float = 1.5
 
 var speed_multiplier: float = 1.0
 var jump_multiplier: float = 1.0
@@ -16,7 +25,15 @@ var left_hand: XRController3D
 var right_hand: XRController3D
 var xr_mode := false
 
+var _hand_shape: SphereShape3D
+var _left_previous_local := Vector3.ZERO
+var _right_previous_local := Vector3.ZERO
+var _left_was_tracked := false
+var _right_was_tracked := false
+
 func _ready() -> void:
+	_hand_shape = SphereShape3D.new()
+	_hand_shape.radius = hand_contact_radius
 	_make_player()
 
 func _make_player() -> void:
@@ -48,7 +65,6 @@ func _setup_xr_rig() -> void:
 
 	var xr_camera := XRCamera3D.new()
 	xr_camera.name = "XRCamera3D"
-	# The headset supplies its own tracked height relative to the origin.
 	xr_camera.position = Vector3.ZERO
 	xr_origin.add_child(xr_camera)
 	camera = xr_camera
@@ -62,7 +78,7 @@ func _setup_xr_rig() -> void:
 	if openxr != null and openxr.is_initialized():
 		xr_mode = true
 		body_mesh.visible = false
-		print("XR rig active: headset camera and tracked hand controllers.")
+		print("XR rig active: arm-push locomotion enabled.")
 	else:
 		xr_mode = false
 		xr_origin.visible = false
@@ -103,15 +119,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
+	if xr_mode:
+		_physics_process_xr(delta)
+	else:
+		_physics_process_desktop(delta)
+	move_and_slide()
+
+func _physics_process_desktop(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity * jump_multiplier
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if xr_mode:
-		input_dir = _get_xr_move_input()
-
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var current_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
 	current_speed *= speed_multiplier
@@ -123,12 +143,74 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, current_speed * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, current_speed * 5.0 * delta)
 
-	move_and_slide()
+func _physics_process_xr(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
 
-func _get_xr_move_input() -> Vector2:
-	if left_hand == null or not left_hand.get_is_active():
-		return Vector2.ZERO
-	return left_hand.get_vector2("primary")
+	var hand_push := Vector3.ZERO
+	hand_push += _get_hand_push(left_hand, delta, true)
+	hand_push += _get_hand_push(right_hand, delta, false)
+	velocity += hand_push
+
+	var friction := xr_ground_friction if is_on_floor() else xr_air_friction
+	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+	velocity.z = move_toward(velocity.z, 0.0, friction * delta)
+
+	var horizontal := Vector2(velocity.x, velocity.z)
+	if horizontal.length() > max_xr_speed:
+		horizontal = horizontal.normalized() * max_xr_speed
+		velocity.x = horizontal.x
+		velocity.z = horizontal.y
+	velocity.y = clampf(velocity.y, -18.0, 8.0)
+
+func _get_hand_push(hand: XRController3D, delta: float, is_left: bool) -> Vector3:
+	if hand == null or not hand.get_is_active():
+		if is_left:
+			_left_was_tracked = false
+		else:
+			_right_was_tracked = false
+		return Vector3.ZERO
+
+	# Use controller-local tracking motion so movement of the player root does not
+	# feed back into the measured hand velocity.
+	var current_local := hand.position
+	var previous_local := _left_previous_local if is_left else _right_previous_local
+	var was_tracked := _left_was_tracked if is_left else _right_was_tracked
+
+	if is_left:
+		_left_previous_local = current_local
+		_left_was_tracked = true
+	else:
+		_right_previous_local = current_local
+		_right_was_tracked = true
+
+	if not was_tracked:
+		return Vector3.ZERO
+
+	var hand_delta_local := current_local - previous_local
+	if hand_delta_local.length_squared() < 0.000004:
+		return Vector3.ZERO
+
+	if not _hand_touches_world(hand):
+		return Vector3.ZERO
+
+	var hand_delta_world := xr_origin.global_transform.basis * hand_delta_local
+	var push_velocity := -hand_delta_world * (arm_push_strength / maxf(delta, 0.0001))
+	if push_velocity.length() > max_arm_push_speed:
+		push_velocity = push_velocity.normalized() * max_arm_push_speed
+	return push_velocity
+
+func _hand_touches_world(hand: XRController3D) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _hand_shape
+	query.transform = Transform3D(Basis.IDENTITY, hand.global_position)
+	query.collision_mask = 1
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	query.exclude = [get_rid()]
+	return not get_world_3d().direct_space_state.intersect_shape(query, 4).is_empty()
 
 func set_ghost(enabled: bool) -> void:
 	ghost_mode = enabled
