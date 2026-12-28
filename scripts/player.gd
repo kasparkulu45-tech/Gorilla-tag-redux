@@ -23,6 +23,9 @@ var body_mesh: MeshInstance3D
 var xr_origin: XROrigin3D
 var left_hand: XRController3D
 var right_hand: XRController3D
+var left_arm: MeshInstance3D
+var right_arm: MeshInstance3D
+var xr_torso: MeshInstance3D
 var xr_mode := false
 
 var _hand_shape: SphereShape3D
@@ -73,12 +76,19 @@ func _setup_xr_rig() -> void:
 	right_hand = _make_controller("RightHand", "right_hand")
 	xr_origin.add_child(left_hand)
 	xr_origin.add_child(right_hand)
+	left_arm = _make_arm_visual()
+	right_arm = _make_arm_visual()
+	xr_origin.add_child(left_arm)
+	xr_origin.add_child(right_arm)
+	xr_torso = _make_torso_visual()
+	xr_origin.add_child(xr_torso)
 
 	var openxr := XRServer.find_interface("OpenXR")
 	if openxr != null and openxr.is_initialized():
 		xr_mode = true
 		body_mesh.visible = false
-		print("XR rig active: arm-push locomotion enabled.")
+		xr_torso.visible = true
+		print("XR rig active: arm-push locomotion and first-person arms enabled.")
 	else:
 		xr_mode = false
 		xr_origin.visible = false
@@ -88,6 +98,33 @@ func _setup_xr_rig() -> void:
 		add_child(desktop_camera)
 		camera = desktop_camera
 		print("Desktop player rig ready. OpenXR headset not active.")
+
+func _make_arm_visual() -> MeshInstance3D:
+	var arm := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.13
+	capsule.height = 1.0
+	arm.mesh = capsule
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.48, 0.22, 0.12)
+	material.roughness = 0.88
+	arm.material_override = material
+	arm.visible = false
+	return arm
+
+func _make_torso_visual() -> MeshInstance3D:
+	var torso := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.29
+	capsule.height = 0.82
+	torso.mesh = capsule
+	torso.position = Vector3(0.0, 0.98, 0.08)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.48, 0.22, 0.12)
+	material.roughness = 0.88
+	torso.material_override = material
+	torso.visible = false
+	return torso
 
 func _make_controller(node_name: String, tracker_name: StringName) -> XRController3D:
 	var controller := XRController3D.new()
@@ -153,6 +190,7 @@ func _physics_process_xr(delta: float) -> void:
 	hand_push += _get_hand_push(left_hand, delta, true)
 	hand_push += _get_hand_push(right_hand, delta, false)
 	velocity += hand_push
+	_update_xr_arm_visuals()
 
 	var friction := xr_ground_friction if is_on_floor() else xr_air_friction
 	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
@@ -201,6 +239,37 @@ func _get_hand_push(hand: XRController3D, delta: float, is_left: bool) -> Vector
 	if push_velocity.length() > max_arm_push_speed:
 		push_velocity = push_velocity.normalized() * max_arm_push_speed
 	return push_velocity
+
+func _update_xr_arm_visuals() -> void:
+	if not xr_mode or camera == null:
+		return
+	_update_one_arm(left_arm, left_hand, Vector3(-0.24, -0.24, 0.08))
+	_update_one_arm(right_arm, right_hand, Vector3(0.24, -0.24, 0.08))
+
+func _update_one_arm(arm: MeshInstance3D, hand: XRController3D, shoulder_offset: Vector3) -> void:
+	if arm == null or hand == null or not hand.get_is_active():
+		if arm != null:
+			arm.visible = false
+		return
+
+	var shoulder := camera.global_position + camera.global_transform.basis * shoulder_offset
+	var hand_position := hand.global_position
+	var arm_vector := hand_position - shoulder
+	var arm_length := arm_vector.length()
+	if arm_length < 0.05:
+		arm.visible = false
+		return
+
+	var y_axis := arm_vector / arm_length
+	var reference_axis := Vector3.FORWARD
+	if absf(y_axis.dot(reference_axis)) > 0.95:
+		reference_axis = Vector3.RIGHT
+	var x_axis := y_axis.cross(reference_axis).normalized()
+	var z_axis := x_axis.cross(y_axis).normalized()
+
+	arm.global_transform = Transform3D(Basis(x_axis, y_axis, z_axis), (shoulder + hand_position) * 0.5)
+	arm.scale = Vector3(1.0, arm_length, 1.0)
+	arm.visible = true
 
 func _hand_touches_world(hand: XRController3D) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
