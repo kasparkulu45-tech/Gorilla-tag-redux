@@ -32,9 +32,9 @@ The project now contains:
 - OpenXR startup detection and initialization code.
 - An `XROrigin3D` with an `XRCamera3D`.
 - Left and right tracked controller nodes with simple hand markers.
-- A basic left-controller thumbstick input hook.
+- Tracked left and right controllers with experimental contact-based arm-push locomotion.
 
-**Important:** OpenXR still needs to be configured and tested with a real headset/runtime. Controller action bindings, arm-swing locomotion, climbing, comfort settings, VR menu interaction, and Quest APK export are not finished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
+**Important:** OpenXR still needs to be configured and tested with a real headset/runtime. Arm-push locomotion is now an experimental prototype: tracked hand motion pushes the player when a hand overlaps world geometry. It still needs real Quest 3S testing and tuning. Climbing, comfort settings, VR menu interaction, and release-quality Quest validation are not finished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
 
 For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project keeps OpenXR startup disabled by default so the desktop prototype can still launch without a headset.
 
@@ -91,10 +91,10 @@ The current prototype is not a Quest-ready APK. Android export will require Godo
 - [x] Add the first I Stupid Menu interface and three test toggles.
 - [x] Add an initial OpenXR headset/controller rig scaffold.
 - [ ] Configure and test OpenXR action bindings on Meta Quest 3S.
-- [ ] Implement arm-swing locomotion and climbing.
+- [x] Add an experimental tracked-hand push locomotion prototype.\n- [ ] Tune and validate arm-swing locomotion and climbing on Quest 3S.
 - [ ] Convert I Stupid Menu into a VR wrist menu.
 - [ ] Add original maps, sounds, and customization.
-- [ ] Configure Android export and test on Meta Quest 3S.
+- [ ] Verify Android APK export and test the build on Meta Quest 3S.
 - [ ] Expand the mod catalog in tested, data-driven batches.
 
 ## 📁 Project structure
