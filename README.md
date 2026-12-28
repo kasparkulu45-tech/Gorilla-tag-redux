@@ -38,7 +38,7 @@ The project contains:
 
 **Testing note:** Arm-swing movement is an early prototype. It uses tracked controller position changes and has not yet been tuned or tested on a physical Quest headset. Surface pushing, grabbing/climbing, controller action bindings, comfort settings, and proper VR menu interaction are still unfinished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
 
-For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project keeps OpenXR startup disabled by default so the desktop prototype can still launch without a headset.
+For the initial Quest setup, use Godot's **Compatibility** renderer and test with a connected OpenXR runtime. The OpenXR plugin is enabled in the project configuration; the game initializes it at startup when an OpenXR runtime is available. If initialization fails or no headset runtime is present, the project falls back to desktop mode.
 
 ## 🧰 I Stupid Menu
 
