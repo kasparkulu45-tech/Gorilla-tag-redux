@@ -80,13 +80,13 @@ jobs:
 
       - name: Export Quest 3S Android APK
         run: |
-          godot --headless --path . --export-debug "Quest Android" build/GorillaTagRedux-Quest3S.apk
-          test -s build/GorillaTagRedux-Quest3S.apk
+          godot --headless --path . --export-debug "Quest Android" build/gorillatagredux.apk
+          test -s build/gorillatagredux.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GorillaTagRedux-Quest3S-APK
-          path: build/GorillaTagRedux-Quest3S.apk
+          name: gorillatagredux-apk
+          path: build/gorillatagredux.apk
           if-no-files-found: error
           retention-days: 14
