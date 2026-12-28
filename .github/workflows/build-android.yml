@@ -6,7 +6,6 @@ on:
       - main
       - "feature/**"
       - "fix/**"
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -79,16 +78,13 @@ jobs:
           path.write_text(data)
           PY
 
-      - name: Install Godot Android build template
-        run: godot --headless --editor --path . --install-android-build-template --quit
-
       - name: Import and validate Godot project
         run: godot --headless --editor --path . --quit
 
-      - name: Export Quest 3S Android APK
+      - name: Install template and export Quest 3S APK
         run: |
           mkdir -p build
-          godot --headless --verbose --path . --export-debug "Quest Android" build/GorillaTagRedux-Quest3S.apk
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Quest Android" build/GorillaTagRedux-Quest3S.apk
           test -s build/GorillaTagRedux-Quest3S.apk
 
       - name: Upload APK
