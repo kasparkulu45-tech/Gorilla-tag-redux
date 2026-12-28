@@ -48,7 +48,8 @@ func _setup_xr_rig() -> void:
 
 	var xr_camera := XRCamera3D.new()
 	xr_camera.name = "XRCamera3D"
-	xr_camera.position = Vector3(0, 1.6, 0)
+	# The headset supplies its own tracked height relative to the origin.
+	xr_camera.position = Vector3.ZERO
 	xr_origin.add_child(xr_camera)
 	camera = xr_camera
 
@@ -61,7 +62,7 @@ func _setup_xr_rig() -> void:
 	if openxr != null and openxr.is_initialized():
 		xr_mode = true
 		body_mesh.visible = false
-		print("XR player rig ready: headset and hand controllers.")
+		print("XR rig active: headset camera and tracked hand controllers.")
 	else:
 		xr_mode = false
 		xr_origin.visible = false
@@ -76,6 +77,8 @@ func _make_controller(node_name: String, tracker_name: StringName) -> XRControll
 	var controller := XRController3D.new()
 	controller.name = node_name
 	controller.tracker = tracker_name
+	controller.pose = &"default"
+	controller.show_when_tracked = true
 	var hand_mesh := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.09
