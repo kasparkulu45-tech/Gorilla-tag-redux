@@ -40,5 +40,5 @@ jump={
 }
 sprint={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":_SHIFT)]
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
 }
