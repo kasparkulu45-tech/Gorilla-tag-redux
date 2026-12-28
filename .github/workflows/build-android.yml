@@ -6,13 +6,10 @@ on:
       - main
       - "feature/**"
       - "fix/**"
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
-  group: quest-apk-${{ github.head_ref || github.ref }}
+  group: gorilla-tag-redux-quest-apk
   cancel-in-progress: true
 
 permissions:
