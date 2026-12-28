@@ -33,10 +33,11 @@ The project now contains:
 - An `XROrigin3D` with an `XRCamera3D`.
 - Left and right tracked controller nodes with simple hand markers.
 - Tracked left and right controllers with experimental contact-based arm-push locomotion.
+- Quest Android exports bundle the Godot OpenXR Vendors v4.3.1 plugin with Meta Quest loader support.
 
 **Important:** OpenXR still needs to be configured and tested with a real headset/runtime. Arm-push locomotion is now an experimental prototype: tracked hand motion pushes the player when a hand overlaps world geometry. It still needs real Quest 3S testing and tuning. Climbing, comfort settings, VR menu interaction, and release-quality Quest validation are not finished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
 
-For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project keeps OpenXR startup disabled by default so the desktop prototype can still launch without a headset.
+For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project attempts OpenXR startup at launch and falls back to desktop mode when no headset runtime is available.
 
 ## 🧰 I Stupid Menu
 
