@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "feature/**"
+      - "fix/**"
   pull_request:
     branches:
       - main
@@ -84,6 +85,15 @@ jobs:
           godot --headless --path . --install-android-build-template
           godot --headless --verbose --path . --export-debug "Quest Android" build/gorillatagredux.apk 2>&1 | tee build/export.log
           test -s build/gorillatagredux.apk
+
+      - name: Upload export diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gorillatagredux-export-diagnostics
+          path: build/export.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
