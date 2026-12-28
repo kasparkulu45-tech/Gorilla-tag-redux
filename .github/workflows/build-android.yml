@@ -78,6 +78,9 @@ jobs:
       - name: Import and validate Godot project
         run: godot --headless --editor --path . --quit
 
+      - name: Install Godot Android build template
+        run: godot --headless --editor --path . --install-android-build-template --quit
+
       - name: Export Quest 3S Android APK
         run: |
           godot --headless --path . --export-debug "Quest Android" build/gorillatagredux.apk
