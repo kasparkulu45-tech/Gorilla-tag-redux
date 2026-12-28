@@ -4,6 +4,8 @@ extends CharacterBody3D
 @export var sprint_speed: float = 9.0
 @export var jump_velocity: float = 6.5
 @export var mouse_sensitivity: float = 0.0025
+@export var arm_swing_strength: float = 18.0
+@export var arm_swing_max_speed: float = 8.5
 
 var speed_multiplier: float = 1.0
 var jump_multiplier: float = 1.0
@@ -15,6 +17,10 @@ var xr_origin: XROrigin3D
 var left_hand: XRController3D
 var right_hand: XRController3D
 var xr_mode := false
+var left_hand_previous := Vector3.ZERO
+var right_hand_previous := Vector3.ZERO
+var left_hand_sampled := false
+var right_hand_sampled := false
 
 func _ready() -> void:
 	_make_player()
@@ -119,9 +125,16 @@ func _physics_process(delta: float) -> void:
 	if direction:
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
+	elif xr_mode:
+		# Keep momentum between arm strokes instead of stopping every frame.
+		velocity.x = move_toward(velocity.x, 0.0, current_speed * 0.65 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, current_speed * 0.65 * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, current_speed * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, current_speed * 5.0 * delta)
+
+	if xr_mode:
+		_apply_arm_swing()
 
 	move_and_slide()
 
@@ -129,6 +142,47 @@ func _get_xr_move_input() -> Vector2:
 	if left_hand == null or not left_hand.get_is_active():
 		return Vector2.ZERO
 	return left_hand.get_vector2("primary")
+
+func _apply_arm_swing() -> void:
+	# Controller positions are local to the XR origin, so player movement
+	# itself does not get mistaken for hand movement.
+	var left_active := left_hand != null and left_hand.get_is_active()
+	var right_active := right_hand != null and right_hand.get_is_active()
+	var total_delta := Vector3.ZERO
+	var tracked_hands := 0
+
+	if left_active:
+		if left_hand_sampled:
+			total_delta += left_hand.position - left_hand_previous
+			tracked_hands += 1
+		left_hand_previous = left_hand.position
+		left_hand_sampled = true
+	else:
+		left_hand_sampled = false
+
+	if right_active:
+		if right_hand_sampled:
+			total_delta += right_hand.position - right_hand_previous
+			tracked_hands += 1
+		right_hand_previous = right_hand.position
+		right_hand_sampled = true
+	else:
+		right_hand_sampled = false
+
+	if tracked_hands == 0:
+		return
+
+	var hand_motion := total_delta / float(tracked_hands)
+	# Pulling both hands back/down pushes the player in the opposite direction.
+	var push := Vector3(-hand_motion.x, 0.0, -hand_motion.z) * arm_swing_strength
+	velocity.x += push.x
+	velocity.z += push.z
+
+	var horizontal_velocity := Vector2(velocity.x, velocity.z)
+	if horizontal_velocity.length() > arm_swing_max_speed:
+		horizontal_velocity = horizontal_velocity.normalized() * arm_swing_max_speed
+		velocity.x = horizontal_velocity.x
+		velocity.z = horizontal_velocity.y
 
 func set_ghost(enabled: bool) -> void:
 	ghost_mode = enabled
