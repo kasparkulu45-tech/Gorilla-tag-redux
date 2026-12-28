@@ -68,13 +68,13 @@ func _hide_menu() -> void:
 
 func _toggle_speed() -> void:
 	if player:
-		var enabled := player.speed_multiplier == 1.0
+		var enabled: bool = player.speed_multiplier == 1.0
 		player.set_speed_boost(enabled)
 		_set_status("Speed Boost: " + ("ON" if enabled else "OFF"))
 
 func _toggle_jump() -> void:
 	if player:
-		var enabled := player.jump_multiplier == 1.0
+		var enabled: bool = player.jump_multiplier == 1.0
 		player.set_super_jump(enabled)
 		_set_status("Super Jump: " + ("ON" if enabled else "OFF"))
 
