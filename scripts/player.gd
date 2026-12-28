@@ -69,7 +69,9 @@ func _setup_xr_rig() -> void:
 	var xr_camera := XRCamera3D.new()
 	xr_camera.name = "XRCamera3D"
 	xr_camera.position = Vector3.ZERO
+	xr_camera.near = 0.05
 	xr_origin.add_child(xr_camera)
+	xr_camera.current = true
 	camera = xr_camera
 
 	left_hand = _make_controller("LeftHand", "left_hand")
