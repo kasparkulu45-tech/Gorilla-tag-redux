@@ -14,7 +14,6 @@ var body_mesh: MeshInstance3D
 
 func _ready() -> void:
 	_make_player()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _make_player() -> void:
 	var collider := CollisionShape3D.new()
@@ -76,7 +75,9 @@ func set_ghost(enabled: bool) -> void:
 	if body_mesh:
 		var mat := body_mesh.material_override as StandardMaterial3D
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if enabled else BaseMaterial3D.TRANSPARENCY_DISABLED
-		mat.albedo_color.a = 0.35 if enabled else 1.0
+		var tint := mat.albedo_color
+		tint.a = 0.35 if enabled else 1.0
+		mat.albedo_color = tint
 
 func set_speed_boost(enabled: bool) -> void:
 	speed_multiplier = 1.8 if enabled else 1.0
