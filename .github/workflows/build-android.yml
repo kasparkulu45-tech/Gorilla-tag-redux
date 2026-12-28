@@ -97,8 +97,7 @@ jobs:
       - name: Install template and export Quest 3S Android APK
         run: |
           set -o pipefail
-          godot --headless --path . --install-android-build-template
-          godot --headless --verbose --path . --export-debug "Quest Android" build/gorillatagredux.apk 2>&1 | tee build/export.log
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Quest Android" build/gorillatagredux.apk 2>&1 | tee build/export.log
           test -s build/gorillatagredux.apk
 
       - name: Upload export diagnostics
