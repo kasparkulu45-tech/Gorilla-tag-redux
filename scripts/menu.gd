@@ -8,11 +8,13 @@ var status_label: Label
 func _ready() -> void:
 	player = get_parent().get_node_or_null("Player") as CharacterBody3D
 	_build_menu()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		menu_visible = not menu_visible
 		panel.visible = menu_visible
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu_visible else Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 
 func _build_menu() -> void:
@@ -26,7 +28,7 @@ func _build_menu() -> void:
 	panel.add_child(layout)
 
 	var title := Label.new()
-	title.text = "🦍 I STUPID MENU"
+	title.text = "I STUPID MENU"
 	title.add_theme_font_size_override("font_size", 22)
 	layout.add_child(title)
 
@@ -49,7 +51,7 @@ func _build_menu() -> void:
 
 	var close_button := Button.new()
 	close_button.text = "Hide Menu"
-	close_button.pressed.connect(func(): panel.hide(); menu_visible = false)
+	close_button.pressed.connect(_hide_menu)
 	layout.add_child(close_button)
 
 func _add_button(parent: VBoxContainer, label_text: String, callback: Callable) -> void:
@@ -58,6 +60,11 @@ func _add_button(parent: VBoxContainer, label_text: String, callback: Callable) 
 	button.custom_minimum_size.y = 38
 	button.pressed.connect(callback)
 	parent.add_child(button)
+
+func _hide_menu() -> void:
+	panel.hide()
+	menu_visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _toggle_speed() -> void:
 	if player:
