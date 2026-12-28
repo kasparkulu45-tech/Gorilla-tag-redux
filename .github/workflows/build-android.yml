@@ -39,6 +39,17 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest"
 
+      - name: Install Godot OpenXR Vendors plugin for Quest
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/GodotVR/godot_openxr_vendors/releases/download/4.3.1-stable/godotopenxrvendorsaddon.zip \
+            --output /tmp/godotopenxrvendorsaddon.zip
+          unzip -q /tmp/godotopenxrvendorsaddon.zip -d /tmp/godotopenxrvendorsaddon
+          mkdir -p addons
+          cp -a /tmp/godotopenxrvendorsaddon/asset/addons/godotopenxrvendors addons/godotopenxrvendors
+          test -f addons/godotopenxrvendors/plugin.gdextension
+
       - name: Set up Godot and Android export templates
         uses: chickensoft-games/setup-godot@v2
         with:
