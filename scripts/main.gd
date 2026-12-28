@@ -2,14 +2,21 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const MENU_SCRIPT = preload("res://scripts/menu.gd")
+const XR_SETUP_SCRIPT = preload("res://scripts/xr_setup.gd")
 
 func _ready() -> void:
+	var xr_setup := Node.new()
+	xr_setup.name = "XRSetup"
+	xr_setup.set_script(XR_SETUP_SCRIPT)
+	add_child(xr_setup)
+
 	_build_world()
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
 	add_child(player)
-	player.position = Vector3(0, 1.2, 4)
+	player.position = Vector3(0, 0, 4)
+
 	var menu := CanvasLayer.new()
 	menu.name = "IStupidMenu"
 	menu.set_script(MENU_SCRIPT)
@@ -49,7 +56,6 @@ func _build_world() -> void:
 	ground_collision.shape = box
 	ground.add_child(ground_collision)
 
-	# Simple original tree-like obstacles for climbing and movement tests.
 	for i in range(12):
 		var angle := TAU * float(i) / 12.0
 		var tree := StaticBody3D.new()
