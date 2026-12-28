@@ -79,6 +79,9 @@ jobs:
           path.write_text(data)
           PY
 
+      - name: Install Godot Android build template
+        run: godot --headless --editor --path . --install-android-build-template --quit
+
       - name: Import and validate Godot project
         run: godot --headless --editor --path . --quit
 
