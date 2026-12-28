@@ -1,5 +1,5 @@
 ; Engine configuration file.
-; Gorilla Tag Redux - initial playable desktop prototype.
+; Gorilla Tag Redux - desktop prototype with optional OpenXR scaffolding.
 config_version=5
 
 [application]
@@ -16,6 +16,10 @@ window/stretch/mode="canvas_items"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
+
+[xr]
+openxr/enabled=false
+shaders/enabled=true
 
 [input]
 move_forward={
