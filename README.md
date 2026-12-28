@@ -2,28 +2,37 @@
 
 An original VR movement game prototype inspired by arm-swing locomotion games, built with **Godot 4** for Meta Quest and Android.
 
-> 🚧 **Early development:** This is the new home for Gorilla Tag Redux. Gameplay systems, maps, assets, and the Android build are being developed progressively.
+> 🚧 **Early development:** The first desktop-test prototype is now in the repository. Native VR hand tracking, arm-swing locomotion, and Quest export are still future development work.
 
 ## 🎮 Game overview
 
-Gorilla Tag Redux aims to feature:
-- Arm-swing movement, climbing, jumping, and momentum-based traversal.
-- Original maps, environments, sounds, and visual effects.
-- VR-friendly game modes and private-lobby play.
-- A wrist-mounted mod menu called **I Stupid Menu**.
+Gorilla Tag Redux is being developed as an original movement game with:
+- A test environment with ground and tree-like obstacles.
+- A first-person player controller for testing movement.
+- An in-game menu called **I Stupid Menu**.
+- Original maps, sounds, visuals, and gameplay systems planned for later builds.
 
-## 🖐️ VR movement and controls
+## 🕹️ Current prototype controls
 
-The planned movement system uses tracked controller and hand motion:
-- Push against the environment to move.
-- Reach and pull to climb.
-- Use arm movement and momentum to jump and traverse the map.
+| Input | Action |
+|---|---|
+| W / A / S / D | Move |
+| Mouse | Look around |
+| Space | Jump |
+| Shift | Sprint |
+| Tab | Show / hide I Stupid Menu |
+| Esc | Release mouse cursor |
 
-Exact controls will be documented as the playable VR build takes shape.
+Click the game window to capture the mouse again.
 
 ## 🧰 I Stupid Menu
 
-I Stupid Menu is the planned in-game wrist menu. It will have searchable categories, submenus, scrolling, and configurable options.
+The first menu prototype includes working test toggles:
+- **Speed Boost**
+- **Super Jump**
+- **Ghost Mode**
+
+The menu is opened and hidden with **Tab**. More categories, search, scrolling, wrist placement, and VR interaction will be added as development continues.
 
 Planned categories:
 - **Movement:** speed, jump, dash, and other movement experiments.
@@ -40,46 +49,53 @@ The long-term goal is a catalog of **1,500+ mod entries and variations**. This i
 
 - **Engine:** Godot 4.x
 - **Language:** GDScript
-- **Target:** Meta Quest 3S and compatible Android devices
-- **Build format:** Android APK (Quest compatibility and performance testing required)
+- **Current test target:** Desktop
+- **Planned target:** Meta Quest 3S and compatible Android devices
+- **Planned build format:** Android APK
 
 ## 🛠️ Getting started
 
-The project is under construction. When the initial Godot project files are added:
-
 1. Install Godot 4.x.
-2. Clone or download this repository.
-3. Open Godot and import the folder containing `project.godot`.
-4. Open the project and run its main scene.
+2. Open Godot and choose **Import**.
+3. Select this repository folder (the folder containing `project.godot`).
+4. Open the project and press **F6** or **F5** to run the test scene.
+
+You can also clone the repository:
+
+```bash
+git clone https://github.com/kasparkulu45-tech/Gorilla-tag-redux.git
+```
 
 ## 📦 Building for Meta Quest / Android
 
-An Android export will require the Godot Android export templates and a configured Android build environment. Quest deployment and controller/VR support will be tested on-device before a release APK is marked ready.
+The current prototype is a desktop test build, not a Quest-ready APK. Android export will require Godot Android export templates and a configured Android build environment. OpenXR support, controller input, VR locomotion, and on-device performance must be implemented and tested before a Quest release.
 
 ## 🗺️ Development roadmap
 
-- [ ] Add the initial Godot project and main scene.
-- [ ] Implement the first playable movement prototype.
-- [ ] Add a test environment and basic interactions.
-- [ ] Build the first wrist-menu interface.
-- [ ] Add and test the first functional menu options.
+- [x] Create the Godot project structure and main scene.
+- [x] Add a first-person desktop movement test controller.
+- [x] Create a simple test environment.
+- [x] Add the first I Stupid Menu interface and three test toggles.
+- [ ] Implement native OpenXR support and Quest controller input.
+- [ ] Implement arm-swing locomotion and climbing.
+- [ ] Convert I Stupid Menu into a VR wrist menu.
 - [ ] Add original maps, sounds, and customization.
 - [ ] Configure Android export and test on Meta Quest 3S.
 - [ ] Expand the mod catalog in tested, data-driven batches.
 
-## 📁 Planned project structure
+## 📁 Project structure
 
 ```text
 Gorilla-tag-redux/
 ├── README.md
 ├── project.godot
 ├── scenes/
+│   └── main.tscn
 ├── scripts/
-├── assets/
-│   ├── audio/
-│   ├── materials/
-│   └── models/
-└── addons/
+│   ├── main.gd
+│   ├── player.gd
+│   └── menu.gd
+└── .gitignore
 ```
 
 ## ⚖️ Project note
@@ -88,4 +104,4 @@ Gorilla Tag Redux is an independent fan-inspired project. It is not an official 
 
 ---
 
-**Status:** Project setup / early development.
+**Status:** First desktop prototype committed. VR and Quest support are not implemented yet.
