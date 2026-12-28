@@ -20,6 +20,7 @@ textures/default_filters/use_nearest_mipmap_filter=false
 [xr]
 openxr/enabled=true
 shaders/enabled=true
+openxr/extensions/meta/color_space/starting_color_space=3
 
 [input]
 move_forward={
