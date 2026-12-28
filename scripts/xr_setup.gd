@@ -19,6 +19,8 @@ func _ready() -> void:
 
 	if xr_active:
 		get_viewport().use_xr = true
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.physics_ticks_per_second = 90
 		print("OpenXR initialized. Headset rendering enabled.")
 	else:
 		push_warning("OpenXR could not initialize. Check the headset runtime and OpenXR settings.")
