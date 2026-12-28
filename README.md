@@ -2,17 +2,18 @@
 
 An original VR movement game prototype inspired by arm-swing locomotion games, built with **Godot 4** for Meta Quest and Android.
 
-> 🚧 **Early development:** The first desktop-test prototype is now in the repository. Native VR hand tracking, arm-swing locomotion, and Quest export are still future development work.
+> 🚧 **Early development:** The first desktop-test prototype and an initial OpenXR headset/controller scaffold are in the repository. This is not yet a complete Quest-ready VR game or APK.
 
 ## 🎮 Game overview
 
 Gorilla Tag Redux is being developed as an original movement game with:
 - A test environment with ground and tree-like obstacles.
-- A first-person player controller for testing movement.
+- A first-person desktop controller.
+- An optional OpenXR headset camera and tracked controller rig.
 - An in-game menu called **I Stupid Menu**.
 - Original maps, sounds, visuals, and gameplay systems planned for later builds.
 
-## 🕹️ Current prototype controls
+## 🕹️ Current desktop prototype controls
 
 | Input | Action |
 |---|---|
@@ -25,6 +26,18 @@ Gorilla Tag Redux is being developed as an original movement game with:
 
 Click the game window to capture the mouse again.
 
+## 🥽 Early OpenXR work
+
+The project now contains:
+- OpenXR startup detection and initialization code.
+- An `XROrigin3D` with an `XRCamera3D`.
+- Left and right tracked controller nodes with simple hand markers.
+- A basic left-controller thumbstick input hook.
+
+**Important:** OpenXR still needs to be configured and tested with a real headset/runtime. Controller action bindings, arm-swing locomotion, climbing, comfort settings, VR menu interaction, and Quest APK export are not finished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
+
+For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project keeps OpenXR startup disabled by default so the desktop prototype can still launch without a headset.
+
 ## 🧰 I Stupid Menu
 
 The first menu prototype includes working test toggles:
@@ -32,7 +45,7 @@ The first menu prototype includes working test toggles:
 - **Super Jump**
 - **Ghost Mode**
 
-The menu is opened and hidden with **Tab**. More categories, search, scrolling, wrist placement, and VR interaction will be added as development continues.
+The menu is opened and hidden with **Tab** on desktop. More categories, search, scrolling, wrist placement, and VR interaction will be added as development continues.
 
 Planned categories:
 - **Movement:** speed, jump, dash, and other movement experiments.
@@ -60,7 +73,7 @@ The long-term goal is a catalog of **1,500+ mod entries and variations**. This i
 3. Select this repository folder (the folder containing `project.godot`).
 4. Open the project and press **F6** or **F5** to run the test scene.
 
-You can also clone the repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/kasparkulu45-tech/Gorilla-tag-redux.git
@@ -68,7 +81,7 @@ git clone https://github.com/kasparkulu45-tech/Gorilla-tag-redux.git
 
 ## 📦 Building for Meta Quest / Android
 
-The current prototype is a desktop test build, not a Quest-ready APK. Android export will require Godot Android export templates and a configured Android build environment. OpenXR support, controller input, VR locomotion, and on-device performance must be implemented and tested before a Quest release.
+The current prototype is not a Quest-ready APK. Android export will require Godot Android export templates and a configured Android build environment. OpenXR controller bindings, arm-swing movement, VR menu interaction, and on-device performance must be implemented and tested before a Quest release.
 
 ## 🗺️ Development roadmap
 
@@ -76,7 +89,8 @@ The current prototype is a desktop test build, not a Quest-ready APK. Android ex
 - [x] Add a first-person desktop movement test controller.
 - [x] Create a simple test environment.
 - [x] Add the first I Stupid Menu interface and three test toggles.
-- [ ] Implement native OpenXR support and Quest controller input.
+- [x] Add an initial OpenXR headset/controller rig scaffold.
+- [ ] Configure and test OpenXR action bindings on Meta Quest 3S.
 - [ ] Implement arm-swing locomotion and climbing.
 - [ ] Convert I Stupid Menu into a VR wrist menu.
 - [ ] Add original maps, sounds, and customization.
@@ -94,7 +108,8 @@ Gorilla-tag-redux/
 ├── scripts/
 │   ├── main.gd
 │   ├── player.gd
-│   └── menu.gd
+│   ├── menu.gd
+│   └── xr_setup.gd
 └── .gitignore
 ```
 
@@ -104,4 +119,4 @@ Gorilla Tag Redux is an independent fan-inspired project. It is not an official 
 
 ---
 
-**Status:** First desktop prototype committed. VR and Quest support are not implemented yet.
+**Status:** Desktop prototype plus early OpenXR scaffold. Quest gameplay and APK are not ready yet.
