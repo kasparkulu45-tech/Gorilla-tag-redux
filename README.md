@@ -2,7 +2,7 @@
 
 An original VR movement game prototype inspired by arm-swing locomotion games, built with **Godot 4** for Meta Quest and Android.
 
-> 🚧 **Early development:** The first desktop-test prototype and an initial OpenXR headset/controller scaffold are in the repository. This is not yet a complete Quest-ready VR game or APK.
+> 🚧 **Early development:** A signed Android ARM64 APK now exports successfully in GitHub Actions. The game still needs installation and real Quest 3S testing; a successful APK export does not yet mean the VR gameplay is release-ready.
 
 ## 🎮 Game overview
 
@@ -32,11 +32,12 @@ The project now contains:
 - OpenXR startup detection and initialization code.
 - An `XROrigin3D` with an `XRCamera3D`.
 - Left and right tracked controller nodes with simple hand markers.
-- A basic left-controller thumbstick input hook.
+- Tracked left and right controllers with experimental contact-based arm-push locomotion.
+- Quest Android exports bundle the Godot OpenXR Vendors v4.3.1 plugin with Meta Quest loader support.
 
-**Important:** OpenXR still needs to be configured and tested with a real headset/runtime. Controller action bindings, arm-swing locomotion, climbing, comfort settings, VR menu interaction, and Quest APK export are not finished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
+**Important:** OpenXR still needs to be configured and tested with a real headset/runtime. Arm-push locomotion is now an experimental prototype: tracked hand motion pushes the player when a hand overlaps world geometry. It still needs real Quest 3S testing and tuning. Climbing, comfort settings, VR menu interaction, and release-quality Quest validation are not finished. The current menu is a desktop-style CanvasLayer, not yet a wrist-mounted VR menu.
 
-For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project keeps OpenXR startup disabled by default so the desktop prototype can still launch without a headset.
+For the initial Quest setup, use Godot's **Compatibility** renderer, enable **XR > OpenXR** and **XR > Shaders** in Project Settings when preparing a headset build, and test with a connected OpenXR runtime. The project attempts OpenXR startup at launch and falls back to desktop mode when no headset runtime is available.
 
 ## 🧰 I Stupid Menu
 
@@ -62,9 +63,10 @@ The long-term goal is a catalog of **1,500+ mod entries and variations**. This i
 
 - **Engine:** Godot 4.x
 - **Language:** GDScript
-- **Current test target:** Desktop
-- **Planned target:** Meta Quest 3S and compatible Android devices
-- **Planned build format:** Android APK
+- **Desktop prototype:** Available
+- **Android build:** ARM64 APK export verified in GitHub Actions
+- **Headset target:** Meta Quest 3S (on-device validation pending)
+- **Build format:** `gorillatagredux.apk`
 
 ## 🛠️ Getting started
 
@@ -81,7 +83,7 @@ git clone https://github.com/kasparkulu45-tech/Gorilla-tag-redux.git
 
 ## 📦 Building for Meta Quest / Android
 
-The current prototype is not a Quest-ready APK. Android export will require Godot Android export templates and a configured Android build environment. OpenXR controller bindings, arm-swing movement, VR menu interaction, and on-device performance must be implemented and tested before a Quest release.
+The Android ARM64 APK export is now working in GitHub Actions. The workflow installs Godot 4.4.1 Android templates, the Android SDK, and the Godot OpenXR Vendors plugin with Meta Quest support. Install the generated `gorillatagredux.apk` on a Quest 3S to begin device validation. OpenXR startup, arm-push movement, comfort, performance, and controller behavior still need to be tested and tuned on the headset before calling this a Quest-ready release.
 
 ## 🗺️ Development roadmap
 
@@ -91,10 +93,11 @@ The current prototype is not a Quest-ready APK. Android export will require Godo
 - [x] Add the first I Stupid Menu interface and three test toggles.
 - [x] Add an initial OpenXR headset/controller rig scaffold.
 - [ ] Configure and test OpenXR action bindings on Meta Quest 3S.
-- [ ] Implement arm-swing locomotion and climbing.
+- [x] Add an experimental tracked-hand push locomotion prototype.\n- [ ] Tune and validate arm-swing locomotion and climbing on Quest 3S.
 - [ ] Convert I Stupid Menu into a VR wrist menu.
 - [ ] Add original maps, sounds, and customization.
-- [ ] Configure Android export and test on Meta Quest 3S.
+- [x] Export the Android ARM64 APK successfully in GitHub Actions.
+- [ ] Install and test the build on Meta Quest 3S.
 - [ ] Expand the mod catalog in tested, data-driven batches.
 
 ## 📁 Project structure
@@ -119,4 +122,4 @@ Gorilla Tag Redux is an independent fan-inspired project. It is not an official 
 
 ---
 
-**Status:** Desktop prototype plus early OpenXR scaffold. Quest gameplay and APK are not ready yet.
+**Status:** Android ARM64 APK export verified. Quest 3S installation, OpenXR runtime, locomotion tuning, and headset gameplay testing remain outstanding.

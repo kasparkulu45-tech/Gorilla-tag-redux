@@ -5,10 +5,15 @@ on:
     branches:
       - main
       - "feature/**"
-  pull_request:
-    branches:
-      - main
+      - "fix/**"
+    paths-ignore:
+      - ".github/workflows/validate-project.yml"
+      - "**/*.md"
   workflow_dispatch:
+
+concurrency:
+  group: gorilla-tag-redux-quest-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -17,6 +22,7 @@ jobs:
   build-android:
     name: Export Android ARM64 APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -36,6 +42,17 @@ jobs:
         run: |
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest"
 
+      - name: Install Godot OpenXR Vendors plugin for Meta Quest
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/GodotVR/godot_openxr_vendors/releases/download/4.3.1-stable/godotopenxrvendorsaddon.zip \
+            --output /tmp/godotopenxrvendorsaddon.zip
+          unzip -q /tmp/godotopenxrvendorsaddon.zip -d /tmp/godotopenxrvendorsaddon
+          mkdir -p addons
+          cp -a /tmp/godotopenxrvendorsaddon/asset/addons/godotopenxrvendors addons/godotopenxrvendors
+          test -f addons/godotopenxrvendors/plugin.gdextension
+
       - name: Set up Godot and Android export templates
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -54,7 +71,15 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
-      - name: Create temporary Android debug signing key
+      - name: Restore stable Android debug signing key
+        id: debug-keystore-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: gorilla-tag-redux-android-debug-keystore-v1
+
+      - name: Create Android debug signing key on first build
+        if: steps.debug-keystore-cache.outputs.cache-hit != 'true'
         run: |
           keytool -genkeypair -v \
             -keystore "$HOME/.android/debug.keystore" \
@@ -75,13 +100,32 @@ jobs:
           path.write_text(data)
           PY
 
+      - name: Verify Quest Android export settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f addons/godotopenxrvendors/plugin.gdextension
+          grep -Fq 'package/unique_name="com.kaspar.gorillatagredux.quest3s"' export_presets.cfg
+          grep -Fq 'gradle_build/target_sdk="34"' export_presets.cfg
+          grep -Fq 'openxr/extensions/meta/color_space/starting_color_space=3' project.godot
+          grep -Fq 'textures/vram_compression/import_etc2_astc=true' project.godot
       - name: Import and validate Godot project
         run: godot --headless --editor --path . --quit
 
       - name: Install template and export Quest 3S Android APK
         run: |
-          godot --headless --path . --install-android-build-template --export-debug "Quest Android" build/gorillatagredux.apk
+          set -o pipefail
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Quest Android" build/gorillatagredux.apk 2>&1 | tee build/export.log
           test -s build/gorillatagredux.apk
+
+      - name: Upload export diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gorillatagredux-export-diagnostics
+          path: build/export.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
