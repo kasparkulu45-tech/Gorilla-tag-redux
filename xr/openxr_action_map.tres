@@ -1,4 +1,4 @@
-[gd_resource type="OpenXRActionMap" load_steps=14 format=3]
+[gd_resource type="OpenXRActionMap" load_steps=15 format=3]
 
 [sub_resource type="OpenXRAction" id="Action_grip_pose"]
 resource_name = "grip_pose"
@@ -62,6 +62,10 @@ actions = [SubResource("Action_grip_pose"), SubResource("Action_aim_pose"), SubR
 interaction_profile_path = "/interaction_profiles/oculus/touch_controller"
 bindings = [SubResource("Binding_grip_left"), SubResource("Binding_grip_right"), SubResource("Binding_aim_left"), SubResource("Binding_aim_right"), SubResource("Binding_menu_left"), SubResource("Binding_menu_right"), SubResource("Binding_select_right")]
 
+[sub_resource type="OpenXRInteractionProfile" id="InteractionProfile_touch_plus"]
+interaction_profile_path = "/interaction_profiles/meta/touch_controller_plus"
+bindings = [SubResource("Binding_grip_left"), SubResource("Binding_grip_right"), SubResource("Binding_aim_left"), SubResource("Binding_aim_right"), SubResource("Binding_menu_left"), SubResource("Binding_menu_right"), SubResource("Binding_select_right")]
+
 [resource]
 action_sets = [SubResource("ActionSet_redux")]
-interaction_profiles = [SubResource("InteractionProfile_oculus_touch")]
+interaction_profiles = [SubResource("InteractionProfile_oculus_touch"), SubResource("InteractionProfile_touch_plus")]
