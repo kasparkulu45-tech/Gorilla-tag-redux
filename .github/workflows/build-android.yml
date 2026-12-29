@@ -67,7 +67,15 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
-      - name: Create temporary Android debug signing key
+      - name: Restore stable Android debug signing key
+        id: debug-keystore-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: gorilla-tag-redux-android-debug-keystore-v1
+
+      - name: Create Android debug signing key on first build
+        if: steps.debug-keystore-cache.outputs.cache-hit != 'true'
         run: |
           keytool -genkeypair -v \
             -keystore "$HOME/.android/debug.keystore" \
