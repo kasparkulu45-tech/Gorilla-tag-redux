@@ -6,6 +6,9 @@ on:
       - main
       - "feature/**"
       - "fix/**"
+    paths-ignore:
+      - ".github/workflows/validate-project.yml"
+      - "**/*.md"
   workflow_dispatch:
 
 concurrency:
