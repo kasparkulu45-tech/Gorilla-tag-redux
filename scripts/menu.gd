@@ -360,7 +360,7 @@ func _update_xr_laser(ray_origin: Vector3, ray_end: Vector3) -> void:
 	x_axis = x_axis.normalized()
 	var z_axis := x_axis.cross(y_axis).normalized()
 	xr_laser.global_transform = Transform3D(Basis(x_axis, y_axis, z_axis), (ray_origin + ray_end) * 0.5)
-	xr_laser.scale = Vector3.ONE * Vector3(1.0, line_length, 1.0)
+	xr_laser.scale = Vector3(1.0, line_length, 1.0)
 	xr_laser.visible = true
 
 
