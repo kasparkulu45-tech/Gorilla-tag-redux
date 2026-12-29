@@ -1,0 +1,53 @@
+name: Validate Godot Project
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: gorilla-tag-redux-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    name: Import and validate Godot project
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: false
+
+      - name: Install Godot OpenXR Vendors plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/GodotVR/godot_openxr_vendors/releases/download/4.3.1-stable/godotopenxrvendorsaddon.zip \
+            --output /tmp/godotopenxrvendorsaddon.zip
+          unzip -q /tmp/godotopenxrvendorsaddon.zip -d /tmp/godotopenxrvendorsaddon
+          mkdir -p addons
+          cp -a /tmp/godotopenxrvendorsaddon/asset/addons/godotopenxrvendors addons/godotopenxrvendors
+          test -f addons/godotopenxrvendors/plugin.gdextension
+
+      - name: Import and validate project resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --quit
