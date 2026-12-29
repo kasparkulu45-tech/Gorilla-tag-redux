@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: gorilla-tag-redux-quest-apk
-  cancel-in-progress: true
+  group: gorilla-tag-redux-quest-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
   build-android:
     name: Export Android ARM64 APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -96,6 +97,15 @@ jobs:
           path.write_text(data)
           PY
 
+      - name: Verify Quest Android export settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f addons/godotopenxrvendors/plugin.gdextension
+          grep -Fq 'package/unique_name="com.kaspar.gorillatagredux.quest3s"' export_presets.cfg
+          grep -Fq 'gradle_build/target_sdk="34"' export_presets.cfg
+          grep -Fq 'openxr/extensions/meta/color_space/starting_color_space=3' project.godot
+          grep -Fq 'textures/vram_compression/import_etc2_astc=true' project.godot
       - name: Import and validate Godot project
         run: godot --headless --editor --path . --quit
 
