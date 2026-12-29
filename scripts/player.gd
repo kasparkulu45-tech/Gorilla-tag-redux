@@ -7,7 +7,9 @@ extends CharacterBody3D
 @export var mouse_sensitivity: float = 0.0025
 
 ## Arm-swing tuning. These values are intentionally conservative until tested on Quest.
-@export_range(0.1, 2.0, 0.05) var hand_contact_radius: float = 0.14
+@export_range(0.10, 0.35, 0.01) var hand_contact_radius: float = 0.20
+@export_range(0.0, 0.25, 0.01) var hand_contact_drop: float = 0.11
+@export_range(0.0, 0.20, 0.01) var hand_contact_forward: float = 0.05
 @export_range(0.1, 2.0, 0.05) var arm_push_strength: float = 1.0
 @export_range(1.0, 14.0, 0.5) var max_arm_push_speed: float = 9.0
 @export_range(1.0, 16.0, 0.5) var max_xr_speed: float = 10.0
@@ -23,6 +25,7 @@ var body_mesh: MeshInstance3D
 var xr_origin: XROrigin3D
 var left_hand: XRController3D
 var right_hand: XRController3D
+var right_aim: XRController3D
 var left_arm: MeshInstance3D
 var right_arm: MeshInstance3D
 var xr_torso: MeshInstance3D
@@ -78,6 +81,16 @@ func _setup_xr_rig() -> void:
 	right_hand = _make_controller("RightHand", "right_hand")
 	xr_origin.add_child(left_hand)
 	xr_origin.add_child(right_hand)
+
+	# A separate aim pose keeps the visual hand at the grip pose while the
+	# right controller supplies an accurate ray for the wrist-menu pointer.
+	right_aim = XRController3D.new()
+	right_aim.name = "RightAim"
+	right_aim.tracker = &"right_hand"
+	right_aim.pose = &"aim_pose"
+	right_aim.show_when_tracked = false
+	xr_origin.add_child(right_aim)
+
 	left_arm = _make_arm_visual()
 	right_arm = _make_arm_visual()
 	xr_origin.add_child(left_arm)
@@ -132,13 +145,16 @@ func _make_controller(node_name: String, tracker_name: StringName) -> XRControll
 	var controller := XRController3D.new()
 	controller.name = node_name
 	controller.tracker = tracker_name
-	controller.pose = &"default"
+	controller.pose = &"grip_pose"
 	controller.show_when_tracked = true
 	var hand_mesh := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.09
 	sphere.height = 0.18
 	hand_mesh.mesh = sphere
+	# Move the visible palm slightly below and in front of the controller grip
+	# origin so the hand graphic reaches the floor instead of hovering at the wrist.
+	hand_mesh.position = Vector3(0.0, -0.07, -0.04)
 	var hand_material := StandardMaterial3D.new()
 	hand_material.albedo_color = Color(0.85, 0.55, 0.32)
 	hand_mesh.material_override = hand_material
@@ -255,7 +271,7 @@ func _update_one_arm(arm: MeshInstance3D, hand: XRController3D, shoulder_offset:
 		return
 
 	var shoulder := camera.global_position + camera.global_transform.basis * shoulder_offset
-	var hand_position := hand.global_position
+	var hand_position := get_hand_contact_position(hand)
 	var arm_vector := hand_position - shoulder
 	var arm_length := arm_vector.length()
 	if arm_length < 0.05:
@@ -273,15 +289,28 @@ func _update_one_arm(arm: MeshInstance3D, hand: XRController3D, shoulder_offset:
 	arm.scale = Vector3(1.0, arm_length, 1.0)
 	arm.visible = true
 
+func get_hand_contact_position(hand: XRController3D) -> Vector3:
+	if hand == null:
+		return Vector3.ZERO
+	# The grip pose is near the controller handle, not the palm. Extend the
+	# contact point down and slightly forward so the visible hand can plant
+	# against the floor and nearby surfaces.
+	var forward := -hand.global_transform.basis.z
+	return hand.global_position + Vector3.DOWN * hand_contact_drop + forward * hand_contact_forward
+
+
 func _hand_touches_world(hand: XRController3D) -> bool:
+	if hand == null:
+		return false
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _hand_shape
-	query.transform = Transform3D(Basis.IDENTITY, hand.global_position)
-	query.collision_mask = 1
+	query.transform = Transform3D(Basis.IDENTITY, get_hand_contact_position(hand))
+	# Query every world collision layer. The player body is explicitly excluded.
+	query.collision_mask = 0xFFFFFFFF
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
 	query.exclude = [get_rid()]
-	return not get_world_3d().direct_space_state.intersect_shape(query, 4).is_empty()
+	return not get_world_3d().direct_space_state.intersect_shape(query, 8).is_empty()
 
 func set_ghost(enabled: bool) -> void:
 	ghost_mode = enabled

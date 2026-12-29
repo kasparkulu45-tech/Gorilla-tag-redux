@@ -21,6 +21,8 @@ textures/vram_compression/import_etc2_astc=true
 [xr]
 openxr/enabled=true
 shaders/enabled=true
+openxr/default_action_map="res://xr/openxr_action_map.tres"
+openxr/reference_space=1
 openxr/extensions/meta/color_space/starting_color_space=3
 
 [input]
